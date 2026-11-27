@@ -1,0 +1,14 @@
+<script>
+(function () {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(dark) {
+    document.body.classList.toggle('theme-dark', dark);
+    document.body.classList.toggle('theme-light', !dark);
+  }
+  applyTheme(mq.matches);
+  mq.addEventListener('change', function (e) {
+    applyTheme(e.matches);
+    window.__graph?.updateColors?.();
+  });
+})();
+</script>

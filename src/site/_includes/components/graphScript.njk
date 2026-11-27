@@ -139,10 +139,25 @@ function renderGraph(graphData, containerId, isFullScreen) {
     const height = el.offsetHeight || 250;
     if (width === 0) return null;
 
-    const color = resolveColor(getCssVar('--dg-graph-node-color') || getCssVar('--graph-main') || '#666');
-    const mutedColor = resolveColor(getCssVar('--dg-graph-node-color-muted') || getCssVar('--graph-muted') || '#ccc');
-    const textColor = resolveColor(getCssVar('--dg-graph-label-color') || getCssVar('--text-normal') || '#eee');
-    const bodyFont = getComputedStyle(document.body).fontFamily || 'Sans-Serif';
+    let color, mutedColor, textColor, bodyFont;
+    function readColors() {
+        color = resolveColor(getCssVar('--dg-graph-node-color') || getCssVar('--graph-main') || '#666');
+        mutedColor = resolveColor(getCssVar('--dg-graph-node-color-muted') || getCssVar('--graph-muted') || '#ccc');
+        textColor = resolveColor(getCssVar('--dg-graph-label-color') || getCssVar('--text-normal') || '#eee');
+        bodyFont = getComputedStyle(document.body).fontFamily || 'Sans-Serif';
+    }
+    function drawNode(gfx, r, isCurrent) {
+        const nodeColor = isCurrent ? color : mutedColor;
+        gfx.clear();
+        gfx.beginFill(nodeColor);
+        gfx.drawCircle(0, 0, r);
+        gfx.endFill();
+        if (isCurrent) {
+            gfx.lineStyle(0.5, color);
+            gfx.drawCircle(0, 0, r + 1.5);
+        }
+    }
+    readColors();
 
     const degreeMap = buildDegreeMap(graphData.links);
 
@@ -240,15 +255,7 @@ function renderGraph(graphData, containerId, isFullScreen) {
         gfx._nodeId = n.id;
 
         // Draw node circle — current node gets main color, others get muted
-        const nodeColor = n.current ? color : mutedColor;
-        gfx.beginFill(nodeColor);
-        gfx.drawCircle(0, 0, r);
-        gfx.endFill();
-
-        if (n.current) {
-            gfx.lineStyle(0.5, color);
-            gfx.drawCircle(0, 0, r + 1.5);
-        }
+        drawNode(gfx, r, n.current);
 
         let oldLabelAlpha = 0;
         gfx.on('pointerover', () => {
@@ -437,12 +444,21 @@ function renderGraph(graphData, containerId, isFullScreen) {
         }, 500);
     }
 
-    return function cleanup() {
+    function cleanup() {
         stopAnimation = true;
         simulation.stop();
         select(app.view).on('.drag', null).on('.zoom', null);
         app.destroy(true, { children: true });
+    }
+    cleanup.updateColors = function () {
+        readColors();
+        for (const n of nodeRenderData) {
+            n.label.style.fill = textColor;
+            n.label.style.fontFamily = bodyFont;
+            drawNode(n.gfx, n.radius, n.simulationData.current);
+        }
     };
+    return cleanup;
 }
 
 // --- Initialize ---
@@ -502,8 +518,13 @@ function closeFullGraph() {
     }
 }
 
+function updateGraphColors() {
+    localGraphCleanup?.updateColors?.();
+    globalGraphCleanup?.updateColors?.();
+}
+
 // Expose to Alpine
-window.__graph = { openFullGraph, closeFullGraph, openExpandedLocal, rerenderLocal: renderLocal, setLocalGraphDepth };
+window.__graph = { openFullGraph, closeFullGraph, openExpandedLocal, rerenderLocal: renderLocal, setLocalGraphDepth, updateColors: updateGraphColors };
 
 // Re-render when the style editor changes CSS variables
 document.addEventListener('forestry:css-changed', function() {
