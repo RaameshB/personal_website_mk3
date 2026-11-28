@@ -20,9 +20,9 @@ describe("applyHeadingIndent", () => {
 		expect(out).toContain("<h2>Top Section</h2>");
 		expect(out).toContain("<p>Intro</p>");
 		expect(out).toContain("<h3>Sub Section</h3>");
-		expect(out).toContain('<ul style="margin-left:30px"><li>Item</li></ul>');
-		expect(out).toContain('<h4 style="margin-left:30px">Deep</h4>');
-		expect(out).toContain('<p style="margin-left:50px">Deep text</p>');
+		expect(out).toContain('<ul style="margin-left:calc(30px * var(--h-indent-scale,1))"><li>Item</li></ul>');
+		expect(out).toContain('<h4 style="margin-left:calc(30px * var(--h-indent-scale,1))">Deep</h4>');
+		expect(out).toContain('<p style="margin-left:calc(50px * var(--h-indent-scale,1))">Deep text</p>');
 	});
 
 	it("skips indentation when no-heading-indent is present", () => {

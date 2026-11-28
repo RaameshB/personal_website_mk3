@@ -64,6 +64,10 @@ body {
   }
 
   @media (max-width: 800px) {
+    .content {
+      --h-indent-scale: 0.6;
+    }
+
     .sidebar {
       width: calc(100vw - 32px);
       margin: 2rem auto 4rem;

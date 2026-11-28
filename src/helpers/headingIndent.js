@@ -6,7 +6,7 @@ const INDENT_PX = [0, 30, 50, 70, 90, 110];
 function addMarginLeft(el, px) {
   if (px <= 0) return;
   const prev = el.getAttribute("style");
-  const rule = `margin-left:${px}px`;
+  const rule = `margin-left:calc(${px}px * var(--h-indent-scale,1))`;
   el.setAttribute("style", prev ? `${prev.replace(/;?\s*$/, ";")}${rule}` : rule);
 }
 
