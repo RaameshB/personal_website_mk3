@@ -25,6 +25,7 @@ const FAVICON_NORMALIZED = "./.cache/favicon.normalized.svg";
 normalizeFavicon(FAVICON_SOURCE, FAVICON_NORMALIZED);
 const tocPlugin = require("eleventy-plugin-nesting-toc");
 const { parse } = require("node-html-parser");
+const { applyHeadingIndent } = require("./src/helpers/headingIndent");
 const htmlMinifier = require("html-minifier-terser");
 const pluginRss = require("@11ty/eleventy-plugin-rss");
 
@@ -756,6 +757,13 @@ module.exports = function(eleventyConfig) {
       console.error('Failed to parse canvas content:', e);
       return str;
     }
+  });
+
+  eleventyConfig.addTransform("heading-indent", function(content) {
+    if ((this.page.outputPath || "").endsWith(".html")) {
+      return applyHeadingIndent(content);
+    }
+    return content;
   });
 
   eleventyConfig.addTransform("htmlMinifier", async function(content) {

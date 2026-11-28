@@ -21,7 +21,7 @@
     {% if settings.dgEnableSearch === true %}
       {%include "components/searchContainer.njk"%}
     {% endif %}
-    <main class="content cm-s-obsidian print {{contentClasses}}">
+    <main class="content cm-s-obsidian print {{contentClasses}}{% if noteProps and noteProps['heading-indent'] === false %} no-heading-indent{% endif %}">
       <header>
       {% if settings.dgShowInlineTitle === true %}
         <h1>{% if title %}{{ title }}{% else %}{{ page.fileSlug }}{% endif %}</h1>
